@@ -33,7 +33,15 @@ Double-click `Launch_Satsangi_AI.bat` (or run `.\launch_chrome_app.ps1`) to star
 - `SATSANGI_HF_TEXT_PPL_MODEL` — default `distilgpt2`
 - `SATSANGI_ENABLE_HF_MODELS` — set to `0` to disable Hugging Face downloads (default `1`)
 - `SATSANGI_MAX_FILE_MB` — upload limit in MB (default `150`)
+- `SATSANGI_PUBLIC_URL` — canonical public HTTPS URL for SEO tags, `robots.txt`, and `sitemap.xml` (optional; defaults to the request host)
+- `SATSANGI_GOOGLE_SITE_VERIFICATION` — optional Google Search Console HTML tag verification token
 - `PORT` — server port (default `8000`)
+
+## Make It Searchable on Google
+1. Deploy publicly with HTTPS (e.g., Render free tier via `render.yaml` / `Dockerfile.free`, or your own domain).
+2. Open [Google Search Console](https://search.google.com/search-console) and add your live URL property.
+3. Choose the **HTML tag** verification method, set `SATSANGI_GOOGLE_SITE_VERIFICATION` to the token value on your host, redeploy, and click **Verify**.
+4. Submit `https://<your-domain>/sitemap.xml` under **Sitemaps** and request indexing for `/` under **URL Inspection**.
 
 ## Tests
 ```powershell

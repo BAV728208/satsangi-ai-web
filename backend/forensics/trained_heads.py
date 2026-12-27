@@ -14,12 +14,13 @@ from backend.config import MODELS_DIR
 
 
 class TrainedHeadManager:
-    """Loads custom trained joblib classifiers or calibrated logistic priors."""
+    """Loads custom trained JSON/joblib classifiers or calibrated logistic priors."""
 
     def __init__(self, models_dir: Path = MODELS_DIR) -> None:
         self.models_dir = models_dir
         self.priors: Dict[str, Any] = {}
         self.classifiers: Dict[str, Any] = {}
+        self.json_classifiers: Dict[str, Dict[str, Any]] = {}
         self.reload()
 
     def reload(self) -> None:
@@ -31,6 +32,13 @@ class TrainedHeadManager:
                 self.priors = {}
 
         for modality in ("text", "image", "audio"):
+            json_path = self.models_dir / f"{modality}_clf.json"
+            if json_path.exists():
+                try:
+                    self.json_classifiers[modality] = json.loads(json_path.read_text(encoding="utf-8"))
+                except Exception:
+                    self.json_classifiers.pop(modality, None)
+
             clf_path = self.models_dir / f"{modality}_clf.joblib"
             if clf_path.exists() and joblib is not None:
                 try:
@@ -42,7 +50,7 @@ class TrainedHeadManager:
         return {
             modality: (
                 "custom-trained"
-                if modality in self.classifiers
+                if (modality in self.classifiers or modality in self.json_classifiers)
                 else ("calibrated-prior" if modality in self.priors else "unavailable")
             )
             for modality in ("text", "image", "audio")
@@ -53,10 +61,7 @@ class TrainedHeadManager:
         x = max(-20.0, min(20.0, x))
         return 1.0 / (1.0 + math.exp(-x))
 
-    def _score_prior(self, modality: str, features: Dict[str, float]) -> Optional[float]:
-        spec = self.priors.get(modality)
-        if not spec:
-            return None
+    def _score_linear_spec(self, spec: Dict[str, Any], features: Dict[str, float]) -> float:
         z = float(spec.get("bias", 0.0))
         weights: Dict[str, float] = spec.get("weights", {})
         means: Dict[str, float] = spec.get("means", {})
@@ -87,7 +92,17 @@ class TrainedHeadManager:
             except Exception:
                 pass
 
-        prior_score = self._score_prior(modality, feature_dict)
-        if prior_score is not None:
-            return {"score": round(prior_score, 2), "source": "calibrated baseline prior"}
+        json_spec = self.json_classifiers.get(modality)
+        if json_spec is not None:
+            return {
+                "score": round(self._score_linear_spec(json_spec, feature_dict), 2),
+                "source": f"custom-trained ({modality}_clf.json)",
+            }
+
+        prior_spec = self.priors.get(modality)
+        if prior_spec is not None:
+            return {
+                "score": round(self._score_linear_spec(prior_spec, feature_dict), 2),
+                "source": "calibrated baseline prior",
+            }
         return {"score": None, "source": "none"}

@@ -14,11 +14,7 @@ import sys
 from pathlib import Path
 from typing import List
 
-import joblib
 import numpy as np
-from sklearn.ensemble import HistGradientBoostingClassifier
-from sklearn.metrics import accuracy_score, classification_report, roc_auc_score
-from sklearn.model_selection import train_test_split
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -26,6 +22,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from backend.config import MODELS_DIR
 from backend.forensics.image_agent import extract_image_forensics
+from train.numpy_clf import fit_logistic_l2, predict_proba_bundle, roc_auc_mann_whitney, save_json_bundle, stratified_split
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 FEATURE_NAMES = [
@@ -56,7 +53,7 @@ def collect_folder(folder: Path, label: int, rows: List[List[float]], labels: Li
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train Satsangi AI image forensic classifier.")
     parser.add_argument("--data-dir", type=Path, required=True, help="Directory with 'real/' and 'ai/' subfolders.")
-    parser.add_argument("--output", type=Path, default=MODELS_DIR / "image_clf.joblib")
+    parser.add_argument("--output", type=Path, default=MODELS_DIR / "image_clf.json")
     args = parser.parse_args()
 
     rows: List[List[float]] = []
@@ -69,18 +66,15 @@ def main() -> None:
 
     X = np.array(rows, dtype=np.float32)
     y = np.array(labels, dtype=np.int64)
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+    X_train, X_test, y_train, y_test = stratified_split(X, y, test_size=0.2, seed=42)
 
-    clf = HistGradientBoostingClassifier(max_iter=200, max_depth=5, learning_rate=0.06, random_state=42)
-    clf.fit(X_train, y_train)
+    bundle = fit_logistic_l2(X_train, y_train, FEATURE_NAMES)
+    probs = predict_proba_bundle(bundle, X_test)
+    acc = float(np.mean((probs >= 0.5).astype(np.int64) == y_test))
+    auc = roc_auc_mann_whitney(y_test, probs)
+    print(f"Trained image classifier | Samples: {len(y)} | Test Accuracy: {acc:.4f} | ROC-AUC: {auc:.4f}")
 
-    preds = clf.predict(X_test)
-    probs = clf.predict_proba(X_test)[:, 1]
-    print(f"Accuracy: {accuracy_score(y_test, preds):.4f} | ROC-AUC: {roc_auc_score(y_test, probs):.4f}")
-    print(classification_report(y_test, preds, target_names=["Real", "AI"]))
-
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"model": clf, "feature_names": FEATURE_NAMES}, args.output)
+    save_json_bundle(bundle, args.output)
     print(f"Saved trained image forensic head to {args.output}")
 
 

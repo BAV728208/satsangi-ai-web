@@ -69,6 +69,18 @@ def test_fastapi_routes() -> None:
     r = client.get("/")
     assert r.status_code == 200
     assert "Satsangi AI" in r.text
+    assert 'rel="canonical"' in r.text
+    assert 'application/ld+json' in r.text
+
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200
+    assert "Sitemap:" in robots.text
+    assert "Disallow: /api/" in robots.text
+
+    sitemap = client.get("/sitemap.xml")
+    assert sitemap.status_code == 200
+    assert "<urlset" in sitemap.text
+    assert "<loc>" in sitemap.text
 
     h = client.get("/api/health")
     assert h.status_code == 200

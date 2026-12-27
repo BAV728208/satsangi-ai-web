@@ -1,0 +1,52 @@
+{
+  "type": "numpy_logistic",
+  "feature_names": [
+    "word_count",
+    "sentence_count",
+    "type_token_ratio",
+    "repetition_ratio",
+    "avg_sentence_words",
+    "sentence_length_std",
+    "burstiness",
+    "punct_entropy",
+    "ai_phrase_density",
+    "contraction_ratio"
+  ],
+  "means": {
+    "word_count": 76.99687194824219,
+    "sentence_count": 6.724999904632568,
+    "type_token_ratio": 0.6197526454925537,
+    "repetition_ratio": 0.29547321796417236,
+    "avg_sentence_words": 11.500033378601074,
+    "sentence_length_std": 2.767716407775879,
+    "burstiness": 0.24892060458660126,
+    "punct_entropy": 1.5893124341964722,
+    "ai_phrase_density": 9.02010726928711,
+    "contraction_ratio": 0.026941869407892227
+  },
+  "scales": {
+    "word_count": 22.07309913635254,
+    "sentence_count": 1.7921696901321411,
+    "type_token_ratio": 0.180684432387352,
+    "repetition_ratio": 0.18416373431682587,
+    "avg_sentence_words": 1.430166244506836,
+    "sentence_length_std": 1.351913332939148,
+    "burstiness": 0.13793408870697021,
+    "punct_entropy": 0.6360068321228027,
+    "ai_phrase_density": 9.021571159362793,
+    "contraction_ratio": 0.03138706833124161
+  },
+  "weights": {
+    "word_count": 0.6230687562719261,
+    "sentence_count": 0.43984338130675044,
+    "type_token_ratio": -0.12799497342643668,
+    "repetition_ratio": -0.17815345384706047,
+    "avg_sentence_words": 0.33184872030107615,
+    "sentence_length_std": -0.3547857934583043,
+    "burstiness": -0.3555137466707197,
+    "punct_entropy": -1.1370987595051485,
+    "ai_phrase_density": 1.4806269693771503,
+    "contraction_ratio": -0.9780714607042325
+  },
+  "bias": -0.17380029097512878
+}

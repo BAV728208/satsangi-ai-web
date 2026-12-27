@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import shutil
 import tempfile
 from pathlib import Path
@@ -7,13 +8,30 @@ from typing import Any, Dict
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
-from backend.config import APP_NAME, APP_VERSION, FRONTEND_DIR, MAX_FILE_MB, PORT, UPLOAD_DIR
+from backend.config import (
+    APP_NAME,
+    APP_VERSION,
+    FRONTEND_DIR,
+    GOOGLE_SITE_VERIFICATION,
+    MAX_FILE_MB,
+    PORT,
+    PUBLIC_URL,
+    UPLOAD_DIR,
+)
 from backend.forensics import ForensicEngine
+
+
+def _resolve_base_url(request: Request) -> str:
+    if PUBLIC_URL:
+        return PUBLIC_URL
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
+    host = request.headers.get("x-forwarded-host", request.headers.get("host", request.url.netloc)).split(",")[0].strip()
+    return f"{proto}://{host}".rstrip("/")
 
 
 class TextAnalysisRequest(BaseModel):
@@ -43,11 +61,46 @@ if FRONTEND_DIR.exists():
 
 
 @app.get("/", response_class=HTMLResponse)
-async def home() -> FileResponse:
+async def home(request: Request) -> HTMLResponse:
     index_path = FRONTEND_DIR / "index.html"
     if not index_path.exists():
         raise HTTPException(status_code=404, detail="Frontend index.html not found.")
-    return FileResponse(str(index_path))
+    page = index_path.read_text(encoding="utf-8")
+    base_url = _resolve_base_url(request)
+    safe_url = html.escape(f"{base_url}/", quote=True)
+    extras = [
+        f'<link rel="canonical" href="{safe_url}">',
+        f'<meta property="og:url" content="{safe_url}">',
+    ]
+    if GOOGLE_SITE_VERIFICATION:
+        safe_token = html.escape(GOOGLE_SITE_VERIFICATION, quote=True)
+        extras.append(f'<meta name="google-site-verification" content="{safe_token}">')
+    page = page.replace("<!--SEO_HEAD_EXTRAS-->", "\n  ".join(extras))
+    return HTMLResponse(content=page)
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+async def robots_txt(request: Request) -> PlainTextResponse:
+    base_url = _resolve_base_url(request)
+    body = f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {base_url}/sitemap.xml\n"
+    return PlainTextResponse(content=body)
+
+
+@app.get("/sitemap.xml")
+async def sitemap_xml(request: Request) -> Response:
+    base_url = _resolve_base_url(request)
+    safe_url = html.escape(f"{base_url}/", quote=True)
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{safe_url}</loc>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>1.0</priority>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+    return Response(content=xml, media_type="application/xml")
 
 
 @app.get("/api/health")

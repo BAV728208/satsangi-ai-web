@@ -11,16 +11,9 @@ import json
 import random
 import sys
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
-import joblib
 import numpy as np
-from sklearn.calibration import CalibratedClassifierCV
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, classification_report, roc_auc_score
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -28,6 +21,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from backend.config import MODELS_DIR
 from backend.forensics.text_agent import compute_text_features
+from train.numpy_clf import fit_logistic_l2, predict_proba_bundle, roc_auc_mann_whitney, save_json_bundle, stratified_split
 
 FEATURE_NAMES = [
     "word_count",
@@ -96,7 +90,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train Satsangi AI text forensic classifier.")
     parser.add_argument("--dataset", type=Path, help="Path to JSONL or CSV with 'text' and 'label' (1=AI, 0=Human).")
     parser.add_argument("--demo-synthetic", action="store_true", help="Train on a built-in synthetic demo corpus.")
-    parser.add_argument("--output", type=Path, default=MODELS_DIR / "text_clf.joblib")
+    parser.add_argument("--output", type=Path, default=MODELS_DIR / "text_clf.json")
     args = parser.parse_args()
 
     if args.dataset:
@@ -109,21 +103,15 @@ def main() -> None:
     X = np.array([[compute_text_features(t)[k] for k in FEATURE_NAMES] for t in texts], dtype=np.float32)
     y = np.array(labels, dtype=np.int64)
 
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
-    base = Pipeline([("scaler", StandardScaler()), ("lr", LogisticRegression(max_iter=1000))])
-    clf = CalibratedClassifierCV(base, cv=3, method="sigmoid")
-    clf.fit(X_train, y_train)
+    X_train, X_test, y_train, y_test = stratified_split(X, y, test_size=0.2, seed=42)
+    bundle = fit_logistic_l2(X_train, y_train, FEATURE_NAMES)
+    probs = predict_proba_bundle(bundle, X_test)
+    preds = (probs >= 0.5).astype(np.int64)
+    acc = float(np.mean(preds == y_test))
+    auc = roc_auc_mann_whitney(y_test, probs)
 
-    preds = clf.predict(X_test)
-    probs = clf.predict_proba(X_test)[:, 1]
-    acc = accuracy_score(y_test, preds)
-    auc = roc_auc_score(y_test, probs)
-
-    print(f"Accuracy: {acc:.4f} | ROC-AUC: {auc:.4f}")
-    print(classification_report(y_test, preds, target_names=["Human", "AI"]))
-
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"model": clf, "feature_names": FEATURE_NAMES}, args.output)
+    print(f"Trained text classifier | Samples: {len(y)} | Test Accuracy: {acc:.4f} | ROC-AUC: {auc:.4f}")
+    save_json_bundle(bundle, args.output)
     print(f"Saved trained text forensic head to {args.output}")
 
 

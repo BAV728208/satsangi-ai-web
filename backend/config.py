@@ -25,3 +25,5 @@ HF_PERPLEXITY_MODEL = os.getenv("SATSANGI_HF_TEXT_PPL_MODEL", "distilgpt2")
 ENABLE_HF_MODELS = os.getenv("SATSANGI_ENABLE_HF_MODELS", "1") == "1"
 MAX_FILE_MB = int(os.getenv("SATSANGI_MAX_FILE_MB", "150"))
 PORT = int(os.getenv("PORT", "8000"))
+PUBLIC_URL = os.getenv("SATSANGI_PUBLIC_URL", "").strip().rstrip("/")
+GOOGLE_SITE_VERIFICATION = os.getenv("SATSANGI_GOOGLE_SITE_VERIFICATION", "").strip()
