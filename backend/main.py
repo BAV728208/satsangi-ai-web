@@ -79,6 +79,14 @@ async def home(request: Request) -> HTMLResponse:
     return HTMLResponse(content=page)
 
 
+@app.get("/googleeda6b7b341a5314c.html", response_class=HTMLResponse)
+async def google_verification_file() -> HTMLResponse:
+    verification_path = FRONTEND_DIR / "googleeda6b7b341a5314c.html"
+    if not verification_path.exists():
+        raise HTTPException(status_code=404, detail="Verification file not found.")
+    return HTMLResponse(content=verification_path.read_text(encoding="utf-8"))
+
+
 @app.get("/robots.txt", response_class=PlainTextResponse)
 async def robots_txt(request: Request) -> PlainTextResponse:
     base_url = _resolve_base_url(request)
