@@ -2,14 +2,13 @@ services:
   - type: web
     name: satsangi-ai-studio
     runtime: docker
-    plan: standard
+    dockerfilePath: ./Dockerfile.free
+    plan: free
     healthCheckPath: /api/health
     envVars:
       - key: PORT
         value: "8000"
       - key: SATSANGI_ENABLE_HF_MODELS
-        value: "1"
-      - key: SATSANGI_WHISPER_MODEL
-        value: "base"
+        value: "0"
       - key: SATSANGI_MAX_FILE_MB
-        value: "100"
+        value: "50"
