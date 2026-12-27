@@ -22,6 +22,9 @@ A local-first, multimodal AI-content screening studio built with FastAPI and a m
 
 Then open `http://localhost:8000` in Chrome.
 
+### Launch as a Separate Chrome App Window
+Double-click `Launch_Satsangi_AI.bat` (or run `.\launch_chrome_app.ps1`) to start the backend and open Satsangi AI in its own standalone Chrome window (`--app` mode). You can also click Chrome's **Install Satsangi AI** icon in the address bar (powered by `frontend/manifest.json`).
+
 ## Environment Variables
 - `SATSANGI_OLLAMA_MODEL` — default `llama3.1:8b`
 - `SATSANGI_OLLAMA_VISION_MODEL` — default `gemma4`
