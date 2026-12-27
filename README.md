@@ -1,5 +1,7 @@
 # Satsangi AI — Web Edition (2.1 Forensic Studio)
 
+**Live App:** [https://satsangi-ai-studio.onrender.com/](https://satsangi-ai-studio.onrender.com/)
+
 A local-first, multimodal AI-content screening studio built with FastAPI and a modular HTML/CSS/JS frontend.
 
 ## Key Improvements Over 2.0
