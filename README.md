@@ -1,2 +1,38 @@
-# satsangi-ai-web
-Satsangi AI 2.1 — Local-first multimodal AI-content forensic studio (Text, Image, Audio, Video)
+# Satsangi AI — Web Edition (2.1 Forensic Studio)
+
+A local-first, multimodal AI-content screening studio built with FastAPI and a modular HTML/CSS/JS frontend.
+
+## Key Improvements Over 2.0
+- **Modular Architecture**: Separated `backend/`, `frontend/`, `models/`, `train/`, and `tests/`.
+- **Visual Forensic Studio UI**:
+  - Deep Cyber-Blue Dark theme + Clinical Light theme toggle.
+  - **Text**: Sentence-by-sentence AI-uniformity highlight map, burstiness, TTR, transition-phrase density, optional DistilGPT-2 perplexity, and Ollama LLM review.
+  - **Image**: 3-tab visual inspector (**Original**, **ELA Recompression Heatmap**, **2D FFT Frequency Spectrum**), AI-generator tag detection, OpenCLIP prompt ensemble, optional Hugging Face `Ateeqq/ai-vs-human-image-detector`, and optional Ollama vision review.
+  - **Audio**: Real acoustic vocoder diagnostics (spectral flatness, >5.5 kHz rolloff, pitch jitter proxy, silence ratio), interactive waveform canvas, HTML5 audio player, and clickable timestamped Whisper transcript.
+  - **Video**: Per-frame AI-signal SVG timeline chart, sampled frame filmstrip, temporal drift, face-vs-background sharpness gap, and embedded audio track screening.
+  - **Export & History**: Recent scans history drawer (`localStorage`), JSON report export, and Print/PDF support.
+- **Custom Model Training Pipeline (`train/`)**: Train calibrated classifiers for text, image, and audio on your own datasets (`models/*_clf.joblib`).
+
+## Quick Start (Windows PowerShell)
+
+```powershell
+.\setup.ps1
+.\run.ps1
+```
+
+Then open `http://localhost:8000` in Chrome.
+
+## Environment Variables
+- `SATSANGI_OLLAMA_MODEL` — default `llama3.1:8b`
+- `SATSANGI_OLLAMA_VISION_MODEL` — default `gemma4`
+- `SATSANGI_WHISPER_MODEL` — default `small`
+- `SATSANGI_HF_IMAGE_MODEL` — default `Ateeqq/ai-vs-human-image-detector`
+- `SATSANGI_HF_TEXT_PPL_MODEL` — default `distilgpt2`
+- `SATSANGI_ENABLE_HF_MODELS` — set to `0` to disable Hugging Face downloads (default `1`)
+- `SATSANGI_MAX_FILE_MB` — upload limit in MB (default `150`)
+- `PORT` — server port (default `8000`)
+
+## Tests
+```powershell
+.\.venv\Scripts\pytest.exe -v
+```

@@ -1,0 +1,81 @@
+{
+  "_note": "Baseline literature-informed logistic priors for immediate zero-shot screening. Run scripts in train/ on labeled datasets to replace these with custom-trained *_clf.joblib models.",
+  "text": {
+    "bias": -0.15,
+    "means": {
+      "type_token_ratio": 0.56,
+      "repetition_ratio": 0.14,
+      "burstiness": 0.42,
+      "ai_phrase_density": 0.35,
+      "contraction_ratio": 0.018,
+      "punct_entropy": 1.65
+    },
+    "scales": {
+      "type_token_ratio": 0.14,
+      "repetition_ratio": 0.10,
+      "burstiness": 0.18,
+      "ai_phrase_density": 0.50,
+      "contraction_ratio": 0.015,
+      "punct_entropy": 0.55
+    },
+    "weights": {
+      "type_token_ratio": -0.45,
+      "repetition_ratio": 0.65,
+      "burstiness": -0.85,
+      "ai_phrase_density": 1.05,
+      "contraction_ratio": -0.55,
+      "punct_entropy": -0.30
+    }
+  },
+  "image": {
+    "bias": -0.10,
+    "means": {
+      "ela_signal": 8.0,
+      "high_freq_ratio": 0.035,
+      "noise_kurtosis": 9.5,
+      "color_corr": 0.88,
+      "has_exif": 0.5,
+      "has_ai_tag": 0.0
+    },
+    "scales": {
+      "ela_signal": 6.0,
+      "high_freq_ratio": 0.025,
+      "noise_kurtosis": 6.0,
+      "color_corr": 0.12,
+      "has_exif": 0.5,
+      "has_ai_tag": 1.0
+    },
+    "weights": {
+      "ela_signal": 0.25,
+      "high_freq_ratio": -0.45,
+      "noise_kurtosis": -0.35,
+      "color_corr": 0.20,
+      "has_exif": -0.65,
+      "has_ai_tag": 3.50
+    }
+  },
+  "audio": {
+    "bias": -0.12,
+    "means": {
+      "spectral_flatness": 0.22,
+      "high_freq_rolloff_ratio": 0.04,
+      "silence_ratio": 0.22,
+      "pitch_jitter_proxy": 0.08,
+      "zcr_std": 0.045
+    },
+    "scales": {
+      "spectral_flatness": 0.12,
+      "high_freq_rolloff_ratio": 0.035,
+      "silence_ratio": 0.12,
+      "pitch_jitter_proxy": 0.05,
+      "zcr_std": 0.025
+    },
+    "weights": {
+      "spectral_flatness": -0.55,
+      "high_freq_rolloff_ratio": -0.75,
+      "silence_ratio": -0.30,
+      "pitch_jitter_proxy": -0.80,
+      "zcr_std": -0.45
+    }
+  }
+}

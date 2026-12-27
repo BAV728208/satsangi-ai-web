@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Satsangi AI — Multimodal Forensic Studio</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brandmark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.9">
+            <path d="M12 3l8 4.6v8.8L12 21l-8-4.6V7.6L12 3Z"/>
+            <path d="m8 12 2.4 2.4L16.8 8"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Satsangi AI <span class="badge-ver">2.1 Studio</span></h1>
+          <p>See • Inspect • Fuse • Understand</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="themeToggle" class="pill-btn" type="button" title="Toggle Dark/Light theme">☀️ Light</button>
+        <button id="historyBtn" class="pill-btn" type="button">🕘 History <span id="historyCount" class="count-chip">0</span></button>
+        <button id="healthBtn" class="health-pill" type="button">
+          <span id="healthDot" class="dot"></span>
+          <span id="healthText">Checking engines…</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="heroText">
+        <div class="eyebrow">LOCAL-FIRST MULTIMODAL FORENSICS</div>
+        <h2>Is this <span>AI-generated</span> or real?</h2>
+        <p>
+          Analyze text, images, audio, and video with a multi-agent forensic pipeline—combining neural detectors,
+          2D FFT frequency spectra, Error Level Analysis heatmaps, acoustic vocoder checks, and temporal video tracking.
+        </p>
+        <div class="notice">
+          <span class="notice-icon">ⓘ</span>
+          <div><strong>Screening signal only:</strong> Forensic models estimate likelihood and surface visual/statistical clues; they are not absolute legal or cryptographic proof of provenance.</div>
+        </div>
+      </div>
+
+      <div class="visualCard">
+        <div class="orb"></div>
+        <svg class="visual" viewBox="0 0 500 320" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Forensic Studio pipeline illustration">
+          <rect x="64" y="28" width="372" height="252" rx="28" fill="#091A37" stroke="#2D5A9E" stroke-width="2.5"/>
+          <rect x="92" y="54" width="144" height="84" rx="16" fill="#123A78"/>
+          <path d="M114 118l24-27 18 18 15-12 24 35h-81z" fill="#69D0FF"/>
+          <circle cx="172" cy="83" r="9" fill="#B5ECFF"/>
+          <rect x="254" y="54" width="154" height="84" rx="16" fill="#0E2954"/>
+          <path d="M274 98q16-24 32 0t32 0 32 0 22-8" stroke="#40C7FF" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="332" cy="96" r="18" stroke="#19C37D" stroke-width="3" stroke-dasharray="6 4"/>
+          <path d="M96 164h308" stroke="#1F3D6D" stroke-width="3" stroke-linecap="round"/>
+          <rect x="94" y="188" width="96" height="58" rx="14" fill="#0C2D5E"/>
+          <circle cx="122" cy="217" r="10" fill="#2F7CFF"/>
+          <path d="M140 212h36M140 224h24" stroke="#A6C8FF" stroke-width="4" stroke-linecap="round"/>
+          <rect x="202" y="188" width="96" height="58" rx="14" fill="#0C2D5E"/>
+          <circle cx="230" cy="217" r="10" fill="#19C37D"/>
+          <path d="M248 212h36M248 224h24" stroke="#C9FFE9" stroke-width="4" stroke-linecap="round"/>
+          <rect x="310" y="188" width="96" height="58" rx="14" fill="#0C2D5E"/>
+          <circle cx="338" cy="217" r="10" fill="#FFCA3A"/>
+          <path d="M356 212h36M356 224h24" stroke="#FFF0B0" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </section>
+
+    <div class="sectionTitle">
+      <h3>1. Choose input modality</h3>
+      <span>Text • Picture • Audio • Video</span>
+    </div>
+
+    <div class="modes" role="tablist" aria-label="Analysis modes">
+      <button class="mode active" data-kind="text" type="button">
+        <div class="pic"><svg viewBox="0 0 64 64" fill="none"><rect x="12" y="8" width="40" height="48" rx="8" fill="#1C4F98"/><path d="M22 22h20M22 31h20M22 40h13" stroke="#BDEAFF" stroke-width="4" stroke-linecap="round"/></svg></div>
+        <strong>Text</strong>
+        <small>Sentence burstiness, perplexity &amp; LLM review.</small>
+      </button>
+      <button class="mode" data-kind="image" type="button">
+        <div class="pic"><svg viewBox="0 0 64 64" fill="none"><rect x="8" y="12" width="48" height="40" rx="9" fill="#1C4F98"/><circle cx="24" cy="25" r="6" fill="#A9E8FF"/><path d="m14 45 13-14 9 9 6-6 8 11H14Z" fill="#68CFFF"/></svg></div>
+        <strong>Picture</strong>
+        <small>CLIP + HF detector + ELA &amp; 2D FFT heatmaps.</small>
+      </button>
+      <button class="mode" data-kind="audio" type="button">
+        <div class="pic"><svg viewBox="0 0 64 64" fill="none"><rect x="22" y="10" width="20" height="33" rx="10" fill="#68CFFF"/><path d="M15 31v2c0 9 7 16 17 16s17-7 17-16v-2M32 49v7M24 57h16" stroke="#BFEFFF" stroke-width="4" stroke-linecap="round"/></svg></div>
+        <strong>Audio</strong>
+        <small>Vocoder acoustics, waveform &amp; Whisper transcript.</small>
+      </button>
+      <button class="mode" data-kind="video" type="button">
+        <div class="pic"><svg viewBox="0 0 64 64" fill="none"><rect x="7" y="14" width="37" height="36" rx="8" fill="#1C4F98"/><path d="m44 25 12-7v28l-12-7V25Z" fill="#68CFFF"/><path d="m23 25 10 7-10 7V25Z" fill="#D7F5FF"/></svg></div>
+        <strong>Video</strong>
+        <small>Frame timeline, face sharpness &amp; audio track.</small>
+      </button>
+    </div>
+
+    <section class="card workspace">
+      <div id="textBox" class="textBox">
+        <div class="textarea-head">
+          <span id="textStats" class="muted-small">0 words • 0 characters</span>
+          <div class="sample-btns">
+            <button id="sampleAiBtn" class="mini-btn" type="button">Load AI Sample</button>
+            <button id="sampleHumanBtn" class="mini-btn" type="button">Load Human Sample</button>
+            <button id="clearTextBtn" class="mini-btn" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="textInput" placeholder="Paste an article, essay, email, or social post here to inspect writing style and AI signals…"></textarea>
+        <div class="action-row">
+          <button id="textAnalyze" class="primary" type="button">🔎 Analyze Text</button>
+        </div>
+      </div>
+
+      <div id="drop" class="drop" style="display:none">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M20 42h25a9 9 0 0 0 0-18 14 14 0 0 0-26-3A11 11 0 0 0 20 42Z" fill="#123A78" stroke="#6ED1FF" stroke-width="3"/>
+          <path d="M32 38V22M26 28l6-6 6 6" stroke="#D8F7FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h4 id="dropTitle">Choose an image</h4>
+        <p id="dropSub">Drag and drop a file here, or click below to browse.</p>
+        <button id="chooseBtn" class="primary" type="button">📂 Choose a file</button>
+        <input id="fileInput" type="file" hidden>
+      </div>
+    </section>
+
+    <section id="result" class="card result" aria-live="polite"></section>
+
+    <div class="sectionTitle">
+      <h3>How Satsangi AI works</h3>
+      <span>Multi-agent screening pipeline</span>
+    </div>
+    <div class="how">
+      <div class="step">
+        <div class="num">1</div>
+        <h4>Extract Signals</h4>
+        <p>Each modality runs domain-specific forensic checks: stylometry, ELA/FFT spectra, acoustic jitter, or frame sampling.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h4>Run Neural Agents</h4>
+        <p>Combines OpenCLIP, Hugging Face detectors, Faster-Whisper, Ollama, and your custom-trained heads in <code>models/</code>.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h4>Inspect Visually</h4>
+        <p>View heatmaps, sentence-by-sentence highlights, audio waveforms, and frame timelines—or export a JSON/PDF report.</p>
+      </div>
+    </div>
+
+    <footer class="footer">
+      Satsangi AI 2.1 Forensic Studio • Local-first architecture • Train custom heads anytime with <code>train/</code> scripts.
+    </footer>
+  </div>
+
+  <!-- System Health Modal -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="box">
+      <div class="modal-head">
+        <h4 id="modalTitle">System &amp; Engine Diagnostics</h4>
+        <button id="closeModalBtn" class="close" type="button">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body">Loading…</div>
+    </div>
+  </div>
+
+  <!-- History Drawer -->
+  <aside id="historyDrawer" class="drawer" aria-label="Recent scans history">
+    <div class="drawer-head">
+      <h4>Recent Scans</h4>
+      <div class="drawer-actions">
+        <button id="clearHistoryBtn" class="mini-btn" type="button">Clear</button>
+        <button id="closeHistoryBtn" class="close" type="button">✕</button>
+      </div>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </aside>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
